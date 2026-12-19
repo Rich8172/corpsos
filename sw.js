@@ -1,5 +1,5 @@
 // Garde l'app utilisable hors ligne. Change VERSION à chaque mise à jour.
-const VERSION = 'corpsos-v4';
+const VERSION = 'corpsos-v5';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
@@ -9,7 +9,8 @@ self.addEventListener('activate', e => {
 });
 // Réseau d'abord (pour recevoir les mises à jour), cache si hors ligne.
 self.addEventListener('fetch', e => {
-  if (e.request.method !== 'GET') return;
+  // La synchro parle directement à GitHub, sans passer par le cache.
+  if (e.request.method !== 'GET' || e.request.url.startsWith('https://api.github.com/')) return;
   e.respondWith(
     fetch(e.request, new URL(e.request.url).origin === location.origin ? {cache: 'no-cache'} : {}).then(r => {
       if (r.ok && (new URL(e.request.url).origin === location.origin || e.request.url.includes('fonts.g'))) {

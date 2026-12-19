@@ -2,7 +2,7 @@
 
 Mon second cerveau : journée, tâches, études (blocus), salle, corps, culture (livres, films, séries, animés), habitudes et revue de la semaine.
 
-Web app installable (PWA), sans serveur ni compte. Les données restent dans le navigateur de l'appareil.
+Web app installable (PWA), sans serveur. Les données restent dans le navigateur de l'appareil ; une synchro facultative passe par un dépôt GitHub privé du compte de chacun.
 Sauvegarde : onglet Revue → Exporter / Importer.
 
 ## Installer sur iPhone

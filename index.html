@@ -378,6 +378,8 @@ dialog::backdrop{background:rgba(40,25,70,.35);backdrop-filter:blur(6px);-webkit
 .tbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 @media(max-width:720px){.tbtn{display:none}}
 
+nav.rail a.alert{position:relative}nav.rail a.alert::before{content:"";position:absolute;right:8px;top:8px;width:8px;height:8px;border-radius:50%;background:#e0604f;z-index:1}
+
 /* ================= thème sombre ================= */
 /* :where() garde la priorité normale : les cartes colorées (.dk) ne bougent pas. */
 html[data-theme=dark]{color-scheme:dark;
@@ -809,10 +811,21 @@ html[data-theme=dark]{color-scheme:dark;
     <div class="card c12">
       <div class="hd">Apparence</div>
       <div class="seg" id="r-theme" role="group" aria-label="Thème" style="margin-bottom:22px"><button data-th="clair">Clair</button><button data-th="sombre">Sombre</button><button data-th="auto">Auto</button></div>
+      <div class="hd">Synchronisation <span class="pill r" id="sy-state"></span></div>
+      <div id="sy-off">
+        <p class="small mute" style="margin:0 0 10px">Garde ton Mac et ton iPhone identiques, via un espace privé sur ton compte GitHub. Connecte d'abord l'appareil le plus à jour.</p>
+        <label class="f" for="sy-key">Clé de synchro</label>
+        <div class="ask"><input type="password" id="sy-key" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Colle ta clé ici"><button class="btn round" id="sy-go" aria-label="Connecter">→</button></div>
+        <p class="small" style="margin:10px 0 22px"><a id="sy-new" target="_blank" rel="noopener" style="color:inherit;font-weight:600">Créer une clé sur GitHub ↗</a></p>
+      </div>
+      <div id="sy-on" hidden>
+        <p class="small mute" id="sy-txt" style="margin:0 0 12px"></p>
+        <div class="chips" style="margin-bottom:22px"><button class="btn line sm" id="sy-now">Synchroniser</button><button class="btn line sm" id="sy-copy">Copier la clé pour l'autre appareil</button><button class="btn line sm" id="sy-out">Déconnecter</button></div>
+      </div>
       <div class="hd">Sauvegarde</div>
-      <p class="small mute" style="margin:0 0 12px">Tes données restent sur cet appareil. Exporte une sauvegarde chaque semaine, et importe-la pour passer d'un appareil à l'autre.</p>
+      <p class="small mute" style="margin:0 0 12px">Une copie dans un fichier, à garder où tu veux. Importer remplace ce qui est dans l'app.</p>
       <div class="chips"><button class="btn line sm" id="r-export">Exporter (fichier)</button><label class="btn line sm" style="cursor:pointer">Importer<input type="file" id="r-import" accept="application/json" hidden></label><button class="btn line sm" id="r-demo">Voir la démo</button></div>
-      <p class="small mute" style="margin:12px 0 0">Version du 19 décembre 2026 · thème sombre</p>
+      <p class="small mute" style="margin:12px 0 0">Version du 19 décembre 2026 · synchro</p>
     </div>
   </div>
 </section>
@@ -925,7 +938,8 @@ function upgrade(r){const s={...blank(),...r};if((r.hv||1)>=2)return s;
  s.hv=2;return s}
 let demo=false,S=blank();
 function load(){demo=localStorage.getItem(DKEY)==='1';try{const r=JSON.parse(localStorage.getItem(demo?KEY+'.demo':KEY)||'null');S=r&&r.v?upgrade(r):demo?makeDemo():blank()}catch(e){S=blank()}}
-function save(){try{localStorage.setItem(demo?KEY+'.demo':KEY,JSON.stringify(S))}catch(e){flash('Stockage indisponible')}}
+function persist(){try{localStorage.setItem(demo?KEY+'.demo':KEY,JSON.stringify(S));return true}catch(e){flash('Stockage indisponible');return false}}
+function save(){persist();if(!demo)syncTouch()}
 const day=k=>S.days[k]||{};
 function setDay(k,p){S.days[k]={...day(k),...p};save();render()}
 let tt;function flash(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1700)}
@@ -1338,14 +1352,14 @@ function openMedia(id){const m=S.media.find(x=>x.id===id);mEd=id;mRate=m.rating|
 on('md-tot','input',e=>e.target.setCustomValidity(''));on('md-ty','change',mdForm);on('md-st','change',mdForm);
 on('md-stars','click',e=>{const b=e.target.closest('[data-r]');if(b){mRate=nextRate(mRate,+b.dataset.r);mdForm()}});
 on('md-r0','click',()=>{mRate=0;mdForm()});
-on('md-ok','click',()=>{const m=S.media.find(x=>x.id===mEd),t=$('md-t').value.trim(),ty=$('md-ty').value,st=$('md-st').value,film=ty==='film',tot=film?0:Math.max(0,+$('md-tot').value||0);
+on('md-ok','click',()=>{const m=S.media.find(x=>x.id===mEd);if(!m){$('md').close();render();return flash('Déjà supprimé sur ton autre appareil')}const t=$('md-t').value.trim(),ty=$('md-ty').value,st=$('md-st').value,film=ty==='film',tot=film?0:Math.max(0,+$('md-tot').value||0);
  if(!t)return $('md-t').focus();if(ty==='livre'&&!tot){$('md-tot').setCustomValidity('Indique le nombre de pages');return $('md-tot').reportValidity()}
  const cur=film?0:st==='done'&&tot?tot:Math.max(0,tot?Math.min(tot,+$('md-cur').value||0):+$('md-cur').value||0),end=st==='done'?($('md-end').value||TK):'';
  if(film||m.type==='film'){dropLog(x=>x.m===m.id);if(film&&st==='done')S.days[end]={...day(end),cl:[...cl(end),{m:m.id,n:1,ty:'film'}]}}
  else if(ty!==m.type)for(const k in S.days)if(S.days[k].cl)S.days[k]={...S.days[k],cl:S.days[k].cl.map(x=>x.m===m.id?{...x,ty}:x)};
  Object.assign(m,{type:ty,t,by:$('md-b').value.trim(),total:tot,cur,status:st,end,rating:st==='done'?mRate:m.rating||0});if(st!=='todo'&&!m.start)m.start=TK;
  $('md').close();save();render();flash('Modifié')});
-on('md-del','click',()=>{if(!arm($('md-del'),true,'Supprimer'))return;const m=S.media.find(x=>x.id===mEd);dropLog((x,k)=>x.m===mEd&&(m.type==='film'||k===TK));S.media=S.media.filter(x=>x.id!==mEd);$('md').close();save();render();flash('Supprimé')});
+on('md-del','click',()=>{if(!arm($('md-del'),true,'Supprimer'))return;const m=S.media.find(x=>x.id===mEd)||{};dropLog((x,k)=>x.m===mEd&&(m.type==='film'||k===TK));S.media=S.media.filter(x=>x.id!==mEd);$('md').close();save();render();flash('Supprimé')});
 function addMedia(){const t=$('u-at').value.trim();if(!t)return $('u-at').focus();const st=$('u-ast').value,tot=+$('u-atot').value||0;
  if(aType==='livre'&&!tot){flash('Indique le nombre de pages');return $('u-atot').focus()}
  const m={id:'m'+uid(),type:aType,t,by:$('u-ab').value.trim(),total:MT[aType].tot?tot:0,cur:0,status:st,added:TK,start:st!=='todo'?TK:'',end:st==='done'?TK:''};
@@ -1370,7 +1384,7 @@ on('r-good','change',e=>setDay(TK,{journal:{...(day(TK).journal||{}),good:e.targ
 on('r-better','change',e=>setDay(TK,{journal:{...(day(TK).journal||{}),better:e.target.value}}));
 on('r-copy','click',async()=>{try{await navigator.clipboard.writeText($('r-ins')._txt);flash('Résumé copié')}catch(e){flash('Copie refusée')}});
 on('r-export','click',()=>{const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`corpsos-${TK}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)});
-on('r-import','change',async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d.v||!d.days)throw 0;S=upgrade(d);save();render();flash('Sauvegarde importée')}catch(err){flash('Fichier non reconnu')}e.target.value=''});
+on('r-import','change',async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d.v||!d.days)throw 0;if(sync.key&&!confirm('Cette sauvegarde va remplacer tes données sur tous tes appareils synchronisés. Continuer ?')){e.target.value='';return}S=upgrade(d);save();render();flash('Sauvegarde importée')}catch(err){flash('Fichier non reconnu')}e.target.value=''});
 // thème
 function showTheme(){const t=applyTheme(),d=document.documentElement.dataset.theme==='dark',b=$('theme-btn');
  document.querySelectorAll('#r-theme [data-th]').forEach(x=>{x.classList.toggle('on',x.dataset.th===t);x.setAttribute('aria-pressed',x.dataset.th===t)});
@@ -1383,6 +1397,92 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',showTheme);
 if(matchMedia('(display-mode: standalone)').matches)navigator.storage?.persist?.().catch(()=>{});
 on('r-demo','click',()=>{localStorage.setItem(DKEY,'1');load();render();location.hash='#aujourdhui'});
 on('demo-off','click',()=>{localStorage.removeItem(DKEY);localStorage.removeItem(KEY+'.demo');load();render()});
+
+/* ================= synchronisation ================= */
+// Un fichier dans un dépôt GitHub privé. Fusion à trois : dernière version commune, cet appareil, l'autre.
+const API='https://api.github.com',REPO='corpsos-data',FILE='corpsos.json',SK='corpsos.sync';
+const rd=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},wr=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let sync=rd(SK,{}),syBusy=false,syErr='',syT=0,syChecked=false,stale=false;
+const isO=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
+const canon=x=>Array.isArray(x)?'['+x.map(canon).join()+']':isO(x)?'{'+Object.keys(x).filter(k=>x[k]!==undefined).sort().map(k=>JSON.stringify(k)+':'+canon(x[k])).join()+'}':x===undefined?'':JSON.stringify(x);
+const same=(a,b)=>canon(a)===canon(b);
+// Le minuteur reste propre à chaque appareil.
+const pack=s=>{const {timer,...r}=s;return JSON.parse(JSON.stringify(r))};
+const ADD=/^(days\/[^/]+\/(eau|cours\/[^/]+)|media\/[^/]+\/cur)$/;
+// first : premier branchement d'un appareil. newer : 'l' si cet appareil a changé en dernier.
+function merge(b,l,r,o,p=''){
+ const num=x=>typeof x==='number';
+ if(ADD.test(p)&&num(l)&&num(r)){if(o.first)return Math.max(l,r);const z=num(b)?b:0;return Math.max(0,l+r-z)}
+ if(same(l,b))return r;if(same(r,b))return l;
+ if(l===undefined)return r;if(r===undefined)return l;
+ if(isO(l)&&isO(r)){const out={},B=isO(b)?b:{};for(const k of new Set([...Object.keys(r),...Object.keys(l)])){const v=merge(B[k],l[k],r[k],o,p?p+'/'+k:k);if(v!==undefined)out[k]=v}return out}
+ if(Array.isArray(l)&&Array.isArray(r)){const B=Array.isArray(b)?b:[];
+  if(/\/cl$/.test(p)){const cnt=a=>a.reduce((m,x)=>m.set(canon(x),(m.get(canon(x))||0)+1),new Map()),L=cnt(l),R=cnt(r),C=cnt(B),out=[],used=new Map();
+   for(const x of [...r,...l]){const k=canon(x),a=L.get(k)||0,c=R.get(k)||0,n=o.first?Math.max(a,c):a+c-(C.get(k)||0);if((used.get(k)||0)<n){used.set(k,(used.get(k)||0)+1);out.push(x)}}return out}
+  if([...l,...r].every(x=>isO(x)&&x.id!=null)){const ix=a=>new Map(a.map(x=>[x.id,x])),L=ix(l),R=ix(r),C=ix(B),ids=r.map(x=>x.id);
+   l.forEach((x,i)=>{if(!R.has(x.id)){const j=i?ids.indexOf(l[i-1].id):-1;ids.splice(j+1,0,x.id)}});
+   return ids.map(id=>merge(C.get(id),L.get(id),R.get(id),o,p+'/'+id)).filter(x=>x!==undefined)}
+  if(/\/prio$/.test(p)){const t=a=>Object.fromEntries(a.map((x,i)=>[i,x])),m=merge(t(B),t(l),t(r),o,p+'/*'),n=Math.max(l.length,r.length);return Array.from({length:n},(_,i)=>m[i]??{t:'',ok:false})}}
+ return !o.first&&o.newer==='l'?l:r}// deux ajouts identiques restent deux ajouts : pas de raccourci l===r plus haut
+class SyErr extends Error{constructor(m,stop){super(m);this.stop=stop}}
+async function gh(path,opt={}){let r;try{r=await fetch(API+path,{cache:'no-store',...opt,headers:{Authorization:'Bearer '+sync.key,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'}})}catch(e){throw new SyErr('Hors ligne : ce sera envoyé dès que possible')}
+ if(r.status===401)throw new SyErr('Clé refusée ou expirée : crée-en une nouvelle',true);return r}
+const b64=t=>{const u=new TextEncoder().encode(t);let o='';for(let i=0;i<u.length;i+=8192)o+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(o)};
+const unb64=t=>new TextDecoder().decode(Uint8Array.from(atob(t.replace(/\s/g,'')),c=>c.charCodeAt(0)));
+const fileURL=()=>`/repos/${sync.login}/${REPO}/contents/${FILE}`;
+async function checkRepo(){if(!sync.login){const r=await gh('/user');if(!r.ok)throw new SyErr('GitHub ne répond pas (code '+r.status+')');sync.login=(await r.json()).login}
+ const r=await gh(`/repos/${sync.login}/${REPO}`);if(r.status===404)throw new SyErr(`Cette clé n'a pas accès à l'espace « ${REPO} »`,true);if(!r.ok)throw new SyErr('GitHub ne répond pas (code '+r.status+')');
+ if((await r.json()).private!==true)throw new SyErr('L\'espace de synchro est public : rien n\'a été envoyé',true);syChecked=true}
+async function pull(){const r=await gh(fileURL());if(r.status===404)return null;if(!r.ok)throw new SyErr('GitHub ne répond pas (code '+r.status+')');let j=await r.json();const sha=j.sha;
+ if(j.encoding!=='base64'||!j.content){const q=await gh(`/repos/${sync.login}/${REPO}/git/blobs/${sha}`);if(!q.ok)throw new SyErr('GitHub ne répond pas (code '+q.status+')');j=await q.json()}
+ let f;try{f=JSON.parse(unb64(j.content))}catch(e){throw new SyErr('Fichier de synchro illisible : rien n\'a été modifié',true)}
+ if(!f.data||!f.data.days)throw new SyErr('Fichier de synchro illisible : rien n\'a été modifié',true);
+ if((f.data.hv||1)>blank().hv)throw new SyErr('Ferme et rouvre l\'app pour la mettre à jour',true);return {sha,...f}}
+const typing=()=>!!document.querySelector('dialog[open]')||!!document.activeElement?.matches('textarea,select,input:not([type=checkbox]):not([type=button]):not([type=file])');
+function show(){if(typing()){stale=true;return}stale=false;render()}
+// Une autre fenêtre de l'app a pu enregistrer entre-temps : le stockage fait foi.
+function reread(){const t=localStorage.getItem(KEY);if(!demo&&t&&t!==JSON.stringify(S)){load();show()}}
+async function syncOnce(){if(!syChecked)await checkRepo();
+ for(let i=0;i<4;i++){const R=await pull();reread();
+  let base=rd(SK+'.base',null);const pend=rd(SK+'.pend',null);
+  if(pend&&R?.rev?.includes(pend.rev)){base=pend.data;wr(SK+'.base',base)}
+  const mine=pack(S);let out=mine;
+  if(R){const there=pack(upgrade(R.data)),first=!base;if(first&&localStorage.getItem(KEY))localStorage.setItem(KEY+'.avant-synchro',localStorage.getItem(KEY));
+   out=merge(first?pack(blank()):base,mine,there,{first,newer:(rd(SK,{}).m||0)>(R.at||0)?'l':'r'});
+   if(!same(out,mine)){const prev=S;S={...out,timer:S.timer};if(!persist()){S=prev;throw new SyErr('Plus de place sur cet appareil',true)}show()}
+   if(same(out,R.data)){wr(SK+'.base',out);wr(SK+'.pend',null);return}}
+  const rev=uid();wr(SK+'.pend',{rev,data:out});
+  const r=await gh(fileURL(),{method:'PUT',body:JSON.stringify({message:'Synchro CorpsOS',content:b64(JSON.stringify({app:'corpsos',at:Date.now(),rev:[rev,...(R?.rev||[])].slice(0,30),data:out})),...(R?{sha:R.sha}:{})})});
+  if(r.ok){wr(SK+'.base',out);wr(SK+'.pend',null);return}
+  if(r.status===403||r.status===404)throw new SyErr('Cette clé ne peut pas écrire : il lui faut « Contents : Read and write »',true);
+  if(r.status!==409&&r.status!==422)throw new SyErr('GitHub ne répond pas (code '+r.status+')');
+  await new Promise(z=>setTimeout(z,300+Math.random()*700))}
+ throw new SyErr('Autre appareil en train d\'écrire : nouvel essai bientôt')}
+async function syncRun(){clearTimeout(syT);if(demo||!sync.key||syBusy)return;syBusy=true;showSync();let again=false;
+ try{const go=()=>syncOnce();navigator.locks?await navigator.locks.request('corpsos-sync',go):await go();
+  syErr='';if(sync.key){sync={...rd(SK,sync),login:sync.login,ok:Date.now(),halt:false};wr(SK,sync);again=!same(pack(S),rd(SK+'.base',null))}}
+ catch(e){syErr=e instanceof SyErr?e.message:'Synchro interrompue : nouvel essai bientôt';if(!(e instanceof SyErr))console.error(e);sync.halt=!!e.stop;if(!e.stop)syT=setTimeout(syncRun,30000)}
+ syBusy=false;showSync();if(again)syT=setTimeout(syncRun,1500)}
+function syncTouch(){if(!sync.key)return;sync.m=Date.now();wr(SK,{...rd(SK,{}),key:sync.key,login:sync.login,m:sync.m});if(sync.halt)return;clearTimeout(syT);syT=setTimeout(syncRun,3000);showSync()}
+function showSync(){const on=!!sync.key,ok=sync.ok,dirty=on&&!syErr&&!same(pack(S),rd(SK+'.base',null));$('sy-off').hidden=on;$('sy-on').hidden=!on;
+ const st=$('sy-state');st.hidden=!on&&!syErr;st.className='pill r'+(syErr?' warn':'');st.textContent=syErr?(sync.halt||!on?'à vérifier':'en attente'):syBusy?'en cours…':dirty?'à envoyer':'à jour';
+ $('sy-txt').textContent=syErr||(ok?`Dernière synchro le ${fmtShort(new Date(ok))} à ${new Date(ok).toLocaleTimeString('fr-BE',{hour:'2-digit',minute:'2-digit'})}. Elle se fait toute seule quand l'app est ouverte.`:'Première synchro en cours…');
+ document.querySelector('nav.rail a[data-v=revue]').classList.toggle('alert',on&&!!sync.halt)}
+$('sy-new').href='https://github.com/settings/personal-access-tokens/new?name=CorpsOS&description='+encodeURIComponent('Synchro Mac et iPhone')+'&expires_in=366&contents=write';
+async function syncStart(){const k=$('sy-key').value.trim();if(!k)return $('sy-key').focus();if(demo)return flash('Quitte d\'abord la démo');
+ $('sy-key').blur();sync={key:k};syErr='';syChecked=false;wr(SK+'.base',null);wr(SK+'.pend',null);await syncRun();
+ if(syErr&&sync.halt){const m=syErr;sync={};wr(SK,null);showSync();$('sy-state').hidden=false;syErr='';return flash(m)}
+ $('sy-key').value='';wr(SK,sync);showSync();if(!syErr)flash('Synchro activée')}
+on('sy-go','click',syncStart);on('sy-key','keydown',e=>{if(e.key==='Enter')syncStart()});
+on('sy-now','click',async()=>{syChecked=false;await syncRun();flash(syErr||'À jour')});
+on('sy-copy','click',async()=>{try{await navigator.clipboard.writeText(sync.key);flash('Clé copiée : colle-la sur l\'autre appareil')}catch(e){flash('Copie impossible ici')}});
+on('sy-out','click',()=>{if(!arm($('sy-out'),true,'Déconnecter'))return;clearTimeout(syT);sync={};syErr='';[SK,SK+'.base',SK+'.pend'].forEach(k=>wr(k,null));showSync();flash('Synchro coupée, tes données restent ici')});
+document.addEventListener('focusout',()=>setTimeout(()=>{if(stale)show()},400));
+document.querySelectorAll('dialog').forEach(d=>d.addEventListener('close',()=>setTimeout(()=>{if(stale)show()},50)));
+addEventListener('storage',e=>{if(e.key===KEY)reread();if(e.key===SK){sync=rd(SK,{});showSync()}});
+addEventListener('online',()=>{if(!sync.halt)syncRun()});
+document.addEventListener('visibilitychange',()=>{if(!sync.halt&&(!document.hidden||!same(pack(S),rd(SK+'.base',null))))syncRun()});
+setInterval(()=>{if(!document.hidden&&!sync.halt)syncRun()},60000);
 
 /* ================= démo ================= */
 function makeDemo(){
@@ -1418,7 +1518,7 @@ addEventListener('hashchange',route);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ymd(new Date())!==TK)location.reload()});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 
-load();route();render();
+load();route();render();showSync();syncRun();
 }
 </script>
 </body>
