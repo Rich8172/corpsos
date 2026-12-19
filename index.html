@@ -6,6 +6,13 @@
 <title>CorpsOS</title>
 <meta name="description" content="Second cerveau personnel : journée, tâches, études, salle, corps, culture, habitudes et revue.">
 <meta name="theme-color" content="#efe9f7">
+<script>
+// Thème : clair, sombre ou auto (suit l'appareil). Propre à chaque appareil.
+function applyTheme(){let t='clair';try{t=localStorage.getItem('corpsos.theme')||'clair'}catch(e){}
+ const d=t==='sombre'||t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches;
+ document.documentElement.dataset.theme=d?'dark':'light';document.querySelector('meta[name=theme-color]').content=d?'#17121f':'#efe9f7';return t}
+applyTheme();
+</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -365,6 +372,87 @@ dialog::backdrop{background:rgba(40,25,70,.35);backdrop-filter:blur(6px);-webkit
  #e-exd{padding:8px;font-size:15px}
  .hcell{height:42px;border-radius:12px}
 }
+
+.tbtn{width:44px;height:44px;border:0;border-radius:50%;background:none;display:grid;place-items:center;color:#8b84a0}
+.tbtn:hover{color:var(--ink);background:rgba(140,120,190,.16)}
+.tbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:720px){.tbtn{display:none}}
+
+/* ================= thème sombre ================= */
+/* :where() garde la priorité normale : les cartes colorées (.dk) ne bougent pas. */
+html[data-theme=dark]{color-scheme:dark;
+--ink:#f3eff9;--ink2:#dbd2ec;--mute:#aca3bf;--mute2:#8d84a1;--line:rgba(255,255,255,.09);--red:#ff9a94;
+--glass:linear-gradient(180deg,rgba(82,68,116,.55),rgba(44,35,66,.6));
+--glass2:linear-gradient(180deg,rgba(255,255,255,.095),rgba(255,255,255,.045));
+--sh:0 1px 0 rgba(255,255,255,.17) inset,0 0 0 1px rgba(255,255,255,.06) inset,0 2px 6px -2px rgba(0,0,0,.4),0 24px 48px -22px rgba(0,0,0,.8);
+--sh-in:0 1px 0 rgba(255,255,255,.13) inset,0 0 0 1px rgba(255,255,255,.055) inset,0 8px 18px -10px rgba(0,0,0,.6);
+--sh-dk:0 1px 0 rgba(255,255,255,.24) inset,0 0 0 1px rgba(255,255,255,.08) inset,0 4px 10px -4px rgba(0,0,0,.5),0 28px 56px -22px rgba(0,0,0,.85)}
+:where(html[data-theme=dark]) body{background:radial-gradient(55% 55% at 0% 0%,#3a2a66 0%,transparent 70%),radial-gradient(50% 50% at 100% 100%,#5a2f2a 0%,transparent 70%),radial-gradient(45% 45% at 75% 10%,#2a2148 0%,transparent 70%),radial-gradient(45% 40% at 10% 95%,#3a1f3c 0%,transparent 70%),linear-gradient(135deg,#17121f,#1a1422 50%,#1e1519);background-attachment:fixed}
+:where(html[data-theme=dark]) body::before{mix-blend-mode:soft-light;opacity:.22}
+:where(html[data-theme=dark]) nav.rail a{color:#9d94b2}
+:where(html[data-theme=dark]) nav.rail a:hover{background:rgba(255,255,255,.1)}
+:where(html[data-theme=dark]) nav.rail a.on{color:#1b1724;background:radial-gradient(circle at 35% 25%,#fff,#d6caf3 75%);box-shadow:0 1px 0 #fff inset,0 6px 18px -4px rgba(190,165,255,.55)}
+:where(html[data-theme=dark]) nav.rail a span{background:#352b4b}
+:where(html[data-theme=dark]) .card.warm{background:radial-gradient(90% 70% at 100% 0%,rgba(190,105,62,.34),transparent 60%),radial-gradient(80% 60% at 0% 100%,rgba(110,82,190,.32),transparent 65%),var(--glass)}
+:where(html[data-theme=dark]) .well{background:linear-gradient(180deg,rgba(10,6,20,.38),rgba(10,6,20,.24));box-shadow:inset 0 1px 4px rgba(0,0,0,.4),0 1px 0 rgba(255,255,255,.06)}
+:where(html[data-theme=dark]) .pill{background:rgba(255,255,255,.1)}
+:where(html[data-theme=dark]) .pill.soft{background:linear-gradient(180deg,#5d5723,#474217);color:#f5efb4}
+:where(html[data-theme=dark]) .pill.warn{background:linear-gradient(180deg,#7a4229,#5c2f1c);color:#ffd9c6}
+:where(html[data-theme=dark]) .pill.ink{background:radial-gradient(circle at 30% 20%,#6a5a92,#3a2f58);color:#fff}
+:where(html[data-theme=dark]) .btn:not(.lime):not(.ghost):not(.line):not(.glass){color:#1b1724;background:radial-gradient(120% 140% at 30% 0%,#fff,#d5c9f2 75%);box-shadow:0 1px 0 #fff inset,0 10px 24px -10px rgba(180,150,255,.6)}
+:where(html[data-theme=dark]) .btn.line{background:rgba(255,255,255,.1)}
+:where(html[data-theme=dark]) .chip{background:rgba(255,255,255,.08)}
+:where(html[data-theme=dark]) .chip.on{color:#1b1724;background:radial-gradient(120% 140% at 30% 0%,#fff,#d5c9f2 75%);box-shadow:0 1px 0 #fff inset,0 8px 18px -8px rgba(180,150,255,.6)}
+:where(html[data-theme=dark]) .chip.ok.on{color:#262c06;background:linear-gradient(180deg,#efff7c,#cde42b)}
+:where(html[data-theme=dark]) .chip.bad.on{color:#fff;background:linear-gradient(180deg,#e88a5e,#c85a2c)}
+:where(html[data-theme=dark]) .seg{background:rgba(0,0,0,.28);box-shadow:inset 0 1px 3px rgba(0,0,0,.4)}
+:where(html[data-theme=dark]) .seg button.on{background:linear-gradient(180deg,#65558c,#4a3c6c);box-shadow:0 1px 0 rgba(255,255,255,.22) inset,0 3px 10px -2px rgba(0,0,0,.5)}
+:where(html[data-theme=dark]) textarea,:where(html[data-theme=dark]) input[type=text],:where(html[data-theme=dark]) input[type=number],:where(html[data-theme=dark]) input[type=date],:where(html[data-theme=dark]) select{background:rgba(12,8,22,.42);box-shadow:inset 0 1px 3px rgba(0,0,0,.35),0 0 0 1px rgba(255,255,255,.1)}
+:where(html[data-theme=dark]) option{background:#2a2140;color:#f3eff9}
+:where(html[data-theme=dark]) input[type=checkbox]:not(:checked){background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.3)}
+:where(html[data-theme=dark]) .x:hover{background:rgba(255,255,255,.1)}
+:where(html[data-theme=dark]) .meter{background:rgba(255,255,255,.1);box-shadow:inset 0 1px 2px rgba(0,0,0,.35)}
+:where(html[data-theme=dark]) h1 .serif{color:#cdbcf7}
+:where(html[data-theme=dark]) .ask{background:rgba(12,8,22,.42);box-shadow:inset 0 1px 3px rgba(0,0,0,.35),0 0 0 1px rgba(255,255,255,.1)}
+:where(html[data-theme=dark]) .ask input[type]{background:transparent;box-shadow:none}
+:where(html[data-theme=dark]) .prio input[type=text]{background:transparent;box-shadow:inset 0 -1px 0 var(--line)}
+:where(html[data-theme=dark]) .prio .n{color:#1b1724;background:radial-gradient(circle at 35% 25%,#fff,#d5c9f2 75%)}
+:where(html[data-theme=dark]) .donut circle[stroke^="rgba"]{stroke:rgba(255,255,255,.1)}
+:where(html[data-theme=dark]) .bottle svg>path:first-child{fill:rgba(255,255,255,.09)}
+:where(html[data-theme=dark]) .bottle svg>path:nth-of-type(2){stroke:rgba(255,255,255,.65)}
+:where(html[data-theme=dark]) .bottle svg>path:nth-of-type(3){opacity:.28}
+:where(html[data-theme=dark]) .bottle text{fill:#fff}
+:where(html[data-theme=dark]) #g-water stop:first-child{stop-color:#4c8ccc}
+:where(html[data-theme=dark]) #g-water stop:last-child{stop-color:#275a9c}
+:where(html[data-theme=dark]) #g-sparkfill stop:first-child{stop-opacity:.45}
+:where(html[data-theme=dark]) .task{background:rgba(255,255,255,.06)}
+:where(html[data-theme=dark]) .task .over{color:#ff9a94}
+:where(html[data-theme=dark]) .lvl{background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+:where(html[data-theme=dark]) .lvl.l1{background:linear-gradient(180deg,#5b479a,#443477);color:#eae2ff;box-shadow:0 1px 0 rgba(255,255,255,.2) inset}
+:where(html[data-theme=dark]) .lvl.l2{background:linear-gradient(180deg,#2a7468,#1e574e);color:#d2f8ef;box-shadow:0 1px 0 rgba(255,255,255,.2) inset}
+:where(html[data-theme=dark]) .item{background:rgba(255,255,255,.075)}
+:where(html[data-theme=dark]) .day.sel{background:radial-gradient(120% 120% at 30% 0%,#8f72e0,#4c3890 70%);box-shadow:0 1px 0 rgba(255,255,255,.3) inset,0 14px 28px -12px rgba(120,90,220,.8)}
+:where(html[data-theme=dark]) .day.sel .n{color:rgba(255,255,255,.78)}
+:where(html[data-theme=dark]) .day.done:not(.sel){background:radial-gradient(100% 100% at 0% 0%,rgba(165,190,35,.45),transparent 70%),var(--glass)}
+:where(html[data-theme=dark]) .day.today .n::after{color:#c9b6ff}
+:where(html[data-theme=dark]) .day.sel.today .n::after{color:#fff}
+:where(html[data-theme=dark]) .sess{background:rgba(255,255,255,.08)}
+:where(html[data-theme=dark]) .exr{background:rgba(255,255,255,.085)}
+:where(html[data-theme=dark]) .tg{background:rgba(255,255,255,.12)}
+:where(html[data-theme=dark]) .limerow{background:linear-gradient(180deg,rgba(120,140,30,.5),rgba(88,104,22,.42));box-shadow:0 1px 0 rgba(255,255,255,.14) inset,0 0 0 1px rgba(200,225,70,.22)}
+:where(html[data-theme=dark]) .note{background:linear-gradient(180deg,rgba(140,72,42,.5),rgba(104,52,30,.45));box-shadow:0 1px 0 rgba(255,255,255,.12) inset,0 0 0 1px rgba(236,138,92,.3);color:#ffdccb}
+:where(html[data-theme=dark]) .scale button{background:rgba(255,255,255,.08)}
+:where(html[data-theme=dark]) .scale button.on{color:#1b1724;background:radial-gradient(120% 140% at 30% 0%,#fff,#d5c9f2 75%)}
+:where(html[data-theme=dark]) .stars button{color:#564c6b}
+:where(html[data-theme=dark]) .stars button.half{color:transparent;background:linear-gradient(90deg,#f3a73b 50%,#564c6b 50%);-webkit-background-clip:text;background-clip:text}
+:where(html[data-theme=dark]) .hcell{background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.16)}
+:where(html[data-theme=dark]) .hcell.rest{background:none;box-shadow:none;border-color:rgba(255,255,255,.22)}
+:where(html[data-theme=dark]) .hcell.no{background:rgba(255,255,255,.03);box-shadow:none}
+:where(html[data-theme=dark]) .hcell.on{background:radial-gradient(circle at 30% 20%,#b7a0f5,#7d5fd0 60%,#6448bd);box-shadow:0 1px 0 rgba(255,255,255,.4) inset,0 5px 16px -4px rgba(140,105,240,.8)}
+:where(html[data-theme=dark]) dialog{background:linear-gradient(180deg,#33294a,#221a33);box-shadow:0 1px 0 rgba(255,255,255,.16) inset,0 0 0 1px rgba(255,255,255,.08),0 40px 80px -20px #000}
+:where(html[data-theme=dark]) dialog::backdrop{background:rgba(8,4,16,.6)}
+:where(html[data-theme=dark]) .medit{color:#c9b6ff}
+:where(html[data-theme=dark]) .toast{color:#1b1724;background:radial-gradient(120% 140% at 30% 0%,#fff,#d5c9f2 75%)}
 </style>
 </head>
 <body>
@@ -396,6 +484,7 @@ dialog::backdrop{background:rgba(40,25,70,.35);backdrop-filter:blur(6px);-webkit
   <a href="#habitudes" data-v="habitudes"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><path d="M15 17l2 2 3.5-3.5"/></svg><span>Habitudes</span></a>
   <div class="sep"></div>
   <a href="#revue" data-v="revue"><svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg><span>Revue</span></a>
+  <button class="tbtn" id="theme-btn" type="button"></button>
 </nav>
 <div class="demo" id="demo" hidden>Données de démo <button id="demo-off">Quitter la démo</button></div>
 
@@ -718,10 +807,12 @@ dialog::backdrop{background:rgba(40,25,70,.35);backdrop-filter:blur(6px);-webkit
       <label class="f" for="r-better">À faire mieux demain</label><textarea id="r-better" style="min-height:64px"></textarea>
     </div>
     <div class="card c12">
+      <div class="hd">Apparence</div>
+      <div class="seg" id="r-theme" role="group" aria-label="Thème" style="margin-bottom:22px"><button data-th="clair">Clair</button><button data-th="sombre">Sombre</button><button data-th="auto">Auto</button></div>
       <div class="hd">Sauvegarde</div>
       <p class="small mute" style="margin:0 0 12px">Tes données restent sur cet appareil. Exporte une sauvegarde chaque semaine, et importe-la pour passer d'un appareil à l'autre.</p>
       <div class="chips"><button class="btn line sm" id="r-export">Exporter (fichier)</button><label class="btn line sm" style="cursor:pointer">Importer<input type="file" id="r-import" accept="application/json" hidden></label><button class="btn line sm" id="r-demo">Voir la démo</button></div>
-      <p class="small mute" style="margin:12px 0 0">Version du 19 décembre 2026</p>
+      <p class="small mute" style="margin:12px 0 0">Version du 19 décembre 2026 · thème sombre</p>
     </div>
   </div>
 </section>
@@ -1002,7 +1093,7 @@ function renderStudy(){
  const ae=document.activeElement,keep=ae&&ae.id==='e-new'?ae.value:null;
  const cnt=[0,1,2,3].map(l=>its.filter(x=>x.l===l).length);
  $('e-detail').innerHTML=`<div class="hd" style="font-size:17px">${orb(c.c,`<b style="font-size:13px">${AB[c.id]}</b>`,'sm')}${esc(c.n)}<span class="r">${c.m?`<a class="pill" href="${c.m}" target="_blank" rel="noopener" style="text-decoration:none">Moodle ↗</a>`:''}<button class="pill" id="e-hide" style="border:0;min-height:32px">Mettre de côté</button></span></div>
-  <div class="note" style="background:linear-gradient(180deg,rgba(255,255,255,.8),rgba(255,255,255,.55));color:var(--ink2);box-shadow:var(--sh-in);border-left:4px solid ${c.c};margin-bottom:14px"><b>Rappel actif :</b> ${esc(c.ra)}</div>
+  <div class="note" style="background:var(--glass2);color:var(--ink2);box-shadow:var(--sh-in);border-left:4px solid ${c.c};margin-bottom:14px"><b>Rappel actif :</b> ${esc(c.ra)}</div>
   <div class="tiles" style="margin-bottom:8px"><div class="inner"><label class="f" for="e-exd" style="margin-top:0">Date d'examen</label><input type="date" id="e-exd" value="${esc(S.exams[c.id]||'')}"></div><div class="inner"><label class="f" style="margin-top:0">Aujourd'hui</label><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="dot" style="font-size:24px;flex:1 0 auto;white-space:nowrap">${fmtMin(m)}</span><button class="btn line sm" data-min="-25">−25</button><button class="btn sm" data-min="25">+25</button></div></div></div>
   <div class="chips" style="margin:12px 0 4px">${LVL.map((n,i)=>`<span class="pill ${i===3?'lime':''}">${n} <b>${cnt[i]}</b></span>`).join('')}<span class="small mute" style="align-self:center">${lw?`dernière fois le ${fmtShort(parse(lw))}`:'jamais travaillé ici'}</span></div>
   <div class="well" style="margin-top:12px">${KINDS.map(k=>{const g=its.filter(x=>x.k===k);return g.length?`<div class="kindh">${k}</div>`+g.map(x=>`<div class="row item l${x.l}"><button class="lvl l${x.l}" data-lv="${esc(x.id)}">${LVL[x.l]}</button><span class="t" style="flex:1">${esc(x.t)}</span><button class="x" data-rm="${esc(x.id)}" aria-label="Supprimer">×</button></div>`).join(''):''}).join('')}</div>
@@ -1073,7 +1164,7 @@ function renderBody(){
  const s7=lastN(7),sl=s7.map(k=>day(k).sommeil),sv=sl.filter(x=>x!=null),avg=sv.length?sv.reduce((a,b)=>a+b)/sv.length:null;
  $('c-sleepavg').textContent=avg?'moy. '+fmtH(avg):'pas de données';
  $('c-goal').innerHTML=goalHTML('Sommeil 7 j',avg?fmtH(avg):'—',(avg||0)/8,'#8b6fd6');
- $('c-sbars').innerHTML=sl.map(h=>`<div class="${h==null?'off':''}" style="height:${h==null?8:Math.min(100,h/10*100)}%;${h==null?'background:rgba(80,55,120,.08)':''}"></div>`).join('');
+ $('c-sbars').innerHTML=sl.map(h=>`<div class="${h==null?'off':''}" style="height:${h==null?8:Math.min(100,h/10*100)}%;${h==null?'background:rgba(130,110,170,.16)':''}"></div>`).join('');
  $('c-sblab').innerHTML=s7.map(k=>`<span>${JOURS[wd(k)][0]}</span>`).join('');
  $('c-vids').innerHTML=VIDS.map(([n,dd,q,c])=>`<a class="row" style="text-decoration:none" href="https://www.youtube.com/results?search_query=${encodeURIComponent(q)}" target="_blank" rel="noopener">${orb(c,svg('<path d="M8 5v14l11-7z" fill="#fff" stroke="none"/>'),'sm')}<span style="flex:1"><b>${n}</b><br><span class="small mute">${dd}</span></span><span class="mute">↗</span></a>`).join('');
 }
@@ -1146,7 +1237,7 @@ function renderReview(){
  const sl=past.map(k=>day(k).sommeil).filter(x=>x!=null),scs=past.map(score).filter(x=>x!=null);
  const hr=rate(habs(),past).p,hp=hr==null?'—':Math.round(hr*100)+' %';
  const td=S.tasks.filter(t=>t.done&&ks.includes(t.doneOn)).length,pg=past.reduce((a,k)=>a+pagesOn(k),0),ep=past.reduce((a,k)=>a+epsOn(k),0),fl=past.reduce((a,k)=>a+filmsOn(k),0);
- const stats=[[fmtMin(st),'d\'étude','#8b6fd6'],[`${gym}/3`,'séances salle','#9fbe12'],[sl.length?fmtH(sl.reduce((a,b)=>a+b)/sl.length):'—','sommeil moyen','#5d8fe0'],[scs.length?Math.round(scs.reduce((a,b)=>a+b)/scs.length):'—','forme moyenne','#2a1f4b'],[hp,'habitudes tenues','#8b6fd6'],[td,'tâches faites','#ec8a5c'],[pg,'pages lues','#e08a3c'],[`${ep} · ${fl}`,'épisodes · films','#3fae9f']];
+ const stats=[[fmtMin(st),'d\'étude','#8b6fd6'],[`${gym}/3`,'séances salle','#9fbe12'],[sl.length?fmtH(sl.reduce((a,b)=>a+b)/sl.length):'—','sommeil moyen','#5d8fe0'],[scs.length?Math.round(scs.reduce((a,b)=>a+b)/scs.length):'—','forme moyenne','#6a4fc7'],[hp,'habitudes tenues','#8b6fd6'],[td,'tâches faites','#ec8a5c'],[pg,'pages lues','#e08a3c'],[`${ep} · ${fl}`,'épisodes · films','#3fae9f']];
  $('r-stats').innerHTML=stats.map(([v,l,c])=>`<div class="card stat"><span class="gem" style="--c:${c}"></span><div class="dot v" style="margin-top:8px">${v}</div><div class="small mute">${l}</div></div>`).join('');
  const ins=[],all=Object.keys(S.days).filter(k=>k<=TK&&k>=ymd(addD(today,-28)));
  const good=all.filter(k=>day(k).sommeil>=7),bad=all.filter(k=>day(k).sommeil!=null&&day(k).sommeil<7);
@@ -1280,6 +1371,16 @@ on('r-better','change',e=>setDay(TK,{journal:{...(day(TK).journal||{}),better:e.
 on('r-copy','click',async()=>{try{await navigator.clipboard.writeText($('r-ins')._txt);flash('Résumé copié')}catch(e){flash('Copie refusée')}});
 on('r-export','click',()=>{const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`corpsos-${TK}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)});
 on('r-import','change',async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d.v||!d.days)throw 0;S=upgrade(d);save();render();flash('Sauvegarde importée')}catch(err){flash('Fichier non reconnu')}e.target.value=''});
+// thème
+function showTheme(){const t=applyTheme(),d=document.documentElement.dataset.theme==='dark',b=$('theme-btn');
+ document.querySelectorAll('#r-theme [data-th]').forEach(x=>{x.classList.toggle('on',x.dataset.th===t);x.setAttribute('aria-pressed',x.dataset.th===t)});
+ b.innerHTML=d?svg('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M5 19l1.4-1.4M17.6 6.4 19 5"/>'):svg(IC.moon);b.title=d?'Passer en clair':'Passer en sombre';b.setAttribute('aria-label',b.title)}
+const setTheme=t=>{try{localStorage.setItem('corpsos.theme',t)}catch(e){}showTheme()};
+on('r-theme','click',e=>{const b=e.target.closest('[data-th]');if(b)setTheme(b.dataset.th)});
+on('theme-btn','click',()=>setTheme(document.documentElement.dataset.theme==='dark'?'clair':'sombre'));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',showTheme);showTheme();
+// App installée : demande au navigateur de ne pas effacer les données.
+if(matchMedia('(display-mode: standalone)').matches)navigator.storage?.persist?.().catch(()=>{});
 on('r-demo','click',()=>{localStorage.setItem(DKEY,'1');load();render();location.hash='#aujourdhui'});
 on('demo-off','click',()=>{localStorage.removeItem(DKEY);localStorage.removeItem(KEY+'.demo');load();render()});
 
