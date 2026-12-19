@@ -1,5 +1,5 @@
 // Garde l'app utilisable hors ligne. Change VERSION à chaque mise à jour.
-const VERSION = 'corpsos-v2';
+const VERSION = 'corpsos-v3';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
@@ -11,7 +11,7 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   e.respondWith(
-    fetch(e.request).then(r => {
+    fetch(e.request, new URL(e.request.url).origin === location.origin ? {cache: 'no-cache'} : {}).then(r => {
       if (r.ok && (new URL(e.request.url).origin === location.origin || e.request.url.includes('fonts.g'))) {
         const copy = r.clone(); caches.open(VERSION).then(c => c.put(e.request, copy));
       }
