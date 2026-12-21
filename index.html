@@ -120,6 +120,13 @@ textarea{min-height:80px;resize:vertical}
 .dk textarea,.dk input[type=text],.dk input[type=number],.dk select{background:rgba(255,255,255,.08);color:#fff;box-shadow:inset 0 1px 2px rgba(0,0,0,.2),0 0 0 1px rgba(255,255,255,.12)}
 .dk ::placeholder{color:rgba(255,255,255,.45)}
 label.f{display:block;font-size:12.5px;font-weight:600;margin:14px 0 6px;color:var(--ink2)}
+/* Dictée vocale du journal */
+.vrow{display:flex;align-items:center;justify-content:space-between;gap:8px}.vrow label.f{flex:1}
+.mic{width:34px;height:34px;border:0;border-radius:50%;display:inline-grid;place-items:center;background:rgba(255,255,255,.1);color:#fff;box-shadow:0 0 0 1px rgba(255,255,255,.14) inset;margin-top:8px;flex:none}
+.mic svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mic.on,.btn.rec{color:#262c06;background:linear-gradient(180deg,#efff7c,#cde42b);animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(205,228,43,.55)}50%{box-shadow:0 0 0 8px rgba(205,228,43,0)}}
+.vstat{font-size:12.5px;margin-top:8px;min-height:1em;color:rgba(240,234,255,.72)}.vstat i{color:#fff;font-style:normal;opacity:.85}
 .dk label.f{color:rgba(255,255,255,.75)}
 input[type=checkbox]{appearance:none;-webkit-appearance:none;width:26px;height:26px;margin:0;border-radius:50%;flex:none;cursor:pointer;display:grid;place-items:center;background:linear-gradient(180deg,#fff,#f1edf7);box-shadow:inset 0 0 0 1.5px rgba(90,60,140,.2),0 1px 2px rgba(60,30,90,.08);transition:transform .15s}
 input[type=checkbox]:active{transform:scale(.9)}
@@ -834,10 +841,14 @@ html[data-theme=dark]{color-scheme:dark;
     </div>
     <div class="card dk plum c5">
       <div class="hd">Journal du soir<span class="r pill lime" id="r-jday"></span></div>
-      <div class="small mute">Humeur</div>
+      <div class="vbox" hidden>
+        <button class="btn glass sm" id="v-all" style="width:100%"><span id="v-allt">Dicter mon journal</span></button>
+        <div class="vstat" id="v-stat" aria-live="polite">Dis par exemple : « humeur bien, ce qui a marché… à faire mieux… terminé ».</div>
+      </div>
+      <div class="small mute" style="margin-top:14px">Humeur</div>
       <div class="chips" id="r-mood" style="margin-top:8px"></div>
-      <label class="f" for="r-good">Ce qui a marché</label><textarea id="r-good" style="min-height:64px"></textarea>
-      <label class="f" for="r-better">À faire mieux demain</label><textarea id="r-better" style="min-height:64px"></textarea>
+      <div class="vrow"><label class="f" for="r-good">Ce qui a marché</label><button class="mic" data-vf="good" aria-label="Dicter : ce qui a marché" hidden></button></div><textarea id="r-good" style="min-height:64px"></textarea>
+      <div class="vrow"><label class="f" for="r-better">À faire mieux demain</label><button class="mic" data-vf="better" aria-label="Dicter : à faire mieux demain" hidden></button></div><textarea id="r-better" style="min-height:64px"></textarea>
     </div>
     <div class="card c12">
       <div class="hd">Apparence</div>
@@ -1428,6 +1439,56 @@ on('r-prev','click',()=>{rOff--;renderReview()});on('r-next','click',()=>{if(rOf
 on('r-mood','click',e=>{const b=e.target.closest('[data-mood]');if(b)setDay(TK,{journal:{...(day(TK).journal||{}),mood:+b.dataset.mood}})});
 on('r-good','change',e=>setDay(TK,{journal:{...(day(TK).journal||{}),good:e.target.value}}));
 on('r-better','change',e=>setDay(TK,{journal:{...(day(TK).journal||{}),better:e.target.value}}));
+/* Dictée vocale du journal du soir (reconnaissance vocale du navigateur, en français).
+   « Dicter mon journal » comprend des mots-clés : « humeur bien », « ce qui a marché… »,
+   « à faire mieux… », « terminé ». Le micro d'un champ dicte directement dans ce champ. */
+(()=>{
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return;
+ document.querySelectorAll('.vbox,.mic').forEach(x=>x.hidden=false);
+ const MIC=svg('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>');
+ document.querySelectorAll('.mic').forEach(b=>b.innerHTML=MIC);
+ const HINT=$('v-stat').innerHTML,MOODS={dur:1,dure:1,difficile:1,bof:2,moyen:2,correct:3,correcte:3,ok:3,bien:4,bonne:4,top:5,super:5,excellent:5,excellente:5};
+ const LBL={good:'Ce qui a marché',better:'À faire mieux'};
+ // Minuscules sans accents, même longueur que le texte d'origine (pour découper ensuite).
+ const nrm=t=>[...t].map(c=>c.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().charAt(0)||c).join('');
+ const KW=/\b(humeur|ce qui a (?:bien )?marche|ca a marche|a faire mieux|faire mieux demain|a ameliorer|termine|c'est tout)\b/g;
+ const END=/\b(termine|c'est tout)\s*[.!]?\s*$/;
+ let rec=null,mode=null,cur='good',stopped=false;
+ const J=()=>day(TK).journal||{};
+ const cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
+ function add(f,t){t=t.trim().replace(/^[,.:;\s-]+/,'');if(!t)return;
+  const old=(J()[f]||'').trim();setDay(TK,{journal:{...J(),[f]:old?old.replace(/[.!?]?$/,m=>m||'.')+' '+cap(t):cap(t)}})}
+ function mood(t){const w=nrm(t).match(/[a-z]+/g)||[];const m=w.map(x=>MOODS[x]).find(Boolean);if(m)setDay(TK,{journal:{...J(),mood:m}});return m}
+ function route(txt){
+  if(mode!=='all'){const e=nrm(txt).search(END);if(e>=0){add(mode,txt.slice(0,e));stop();return}add(mode,txt);return}
+  const n=nrm(txt);let last=0;
+  // « terminé » / « c'est tout » n'arrêtent la dictée qu'en fin de phrase.
+  const hits=[...n.matchAll(KW)].filter(h=>!/termine|c'est tout/.test(h[1])||END.test(n.slice(h.index)));
+  const seg=(a,b)=>{const t=txt.slice(a,b);if(cur==='mood'){mood(t);cur='good'}else add(cur,t)};
+  for(const h of hits){seg(last,h.index);last=h.index+h[0].length;const k=h[1];
+   if(k==='humeur')cur='mood';else if(/marche|ete/.test(k))cur='good';else if(/mieux|ameliorer/.test(k))cur='better';else{stop();return}}
+  seg(last,txt.length)}
+ function status(interim){const s=$('v-stat');
+  if(!mode){s.innerHTML=HINT;return}
+  const where=mode==='all'?(cur==='mood'?'Humeur':LBL[cur]):LBL[mode];
+  s.innerHTML=`J'écoute… <b>${where}</b>${interim?` : <i>${esc(interim)}</i>`:''}`}
+ function ui(){$('v-all').classList.toggle('rec',mode==='all');$('v-allt').textContent=mode==='all'?'Terminer la dictée':'Dicter mon journal';
+  document.querySelectorAll('.mic').forEach(b=>b.classList.toggle('on',mode===b.dataset.vf));status()}
+ function stop(){stopped=true;const r=rec;rec=null;if(r)try{r.stop()}catch(e){};mode=null;ui()}
+ function start(m){if(rec){const same=mode===m;stop();if(same)return}
+  // Enregistre d'abord ce qui est en cours de saisie au clavier.
+  const ae=document.activeElement;if(ae&&ae.tagName==='TEXTAREA')ae.blur();
+  mode=m;cur='good';stopped=false;const r=rec=new SR();r.lang='fr-FR';r.continuous=true;r.interimResults=true;
+  r.onresult=e=>{if(rec!==r)return;let im='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal){route(r[0].transcript);if(!mode)return}else im+=r[0].transcript}status(im.trim())};
+  r.onerror=e=>{if(rec!==r)return;const msg={'not-allowed':"Micro refusé. Autorise-le dans les réglages du navigateur.",'service-not-allowed':"Dictée indisponible ici. Le micro du clavier marche aussi dans les champs.",'no-speech':"Je n'ai rien entendu.",network:"Pas de réseau pour la reconnaissance vocale."}[e.error];
+   if(e.error==='no-speech'&&!stopped)return;stopped=true;mode=null;ui();if(msg)$('v-stat').textContent=msg};
+  // Safari coupe parfois l'écoute tout seul : on relance tant que l'utilisateur n'a pas terminé.
+  r.onend=()=>{if(rec!==r)return;if(!stopped&&mode){try{r.start();return}catch(e){}}rec=null;if(mode){mode=null;ui()}};
+  try{r.start()}catch(e){rec=null;mode=null}ui()}
+ on('v-all','click',()=>start('all'));
+ document.querySelectorAll('.mic').forEach(b=>b.addEventListener('click',()=>start(b.dataset.vf)));
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&rec)stop()});
+})();
 on('r-copy','click',async()=>{try{await navigator.clipboard.writeText($('r-ins')._txt);flash('Résumé copié')}catch(e){flash('Copie refusée')}});
 on('r-export','click',()=>{const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`corpsos-${TK}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)});
 on('r-import','change',async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d.v||!d.days)throw 0;if(sync.key&&!confirm('Cette sauvegarde va remplacer tes données sur tous tes appareils synchronisés. Continuer ?')){e.target.value='';return}S=upgrade(d);save();render();flash('Sauvegarde importée')}catch(err){flash('Fichier non reconnu')}e.target.value=''});
