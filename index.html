@@ -198,6 +198,16 @@ h1 .serif{display:block;font-weight:400;letter-spacing:-.01em;color:#45386a}
 .legend3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
 .legend3 .k{font-size:12px;color:var(--mute);display:flex;justify-content:space-between;gap:6px}
 .legend3 .k b{color:var(--ink);font-weight:600}
+.legend3.l4{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px}
+.ask input[type=number]{min-width:0}
+.minbtn{display:flex;gap:6px;align-items:center;margin-top:12px;border:0;background:none;padding:6px 2px;min-height:36px;font-weight:600;font-size:13.5px;color:var(--ink)}
+.minbtn .mute{font-weight:400}
+.mgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:4px}
+.mtile{padding:10px 12px;border-radius:16px;background:var(--glass2);box-shadow:var(--sh-in)}
+.mhd{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.mhd label{font-size:12.5px;font-weight:600;color:var(--ink2)}.mhd span{font-size:11px;white-space:nowrap}
+.mtile input{width:100%;min-width:0;margin-top:6px;padding:6px 10px;min-height:38px;font-size:15px}
+.mwarn{color:var(--red);margin-top:4px}
 .plan .row{align-items:flex-start}
 .row{display:flex;align-items:center;gap:12px;padding:11px 4px;border-bottom:1px solid var(--line)}
 .row:last-child{border-bottom:0}
@@ -274,6 +284,9 @@ h1 .serif{display:block;font-weight:400;letter-spacing:-.01em;color:#45386a}
 .scale{display:flex;gap:6px;margin-top:10px}
 .scale button{flex:1;min-height:38px;border-radius:12px;border:0;background:rgba(255,255,255,.7);box-shadow:var(--sh-in);font-weight:600;color:var(--mute)}
 .scale button.on{color:#fff;background:radial-gradient(120% 140% at 30% 0%,#4a4258,#15121c 60%)}
+.scale button{padding:0;min-width:0}
+.scale button.half{font-size:12.5px;letter-spacing:-.03em}
+@media(max-width:720px){.scale{gap:4px}}
 .score{font-size:84px;line-height:.9;font-weight:300;letter-spacing:-.04em}
 .wline{display:flex;align-items:flex-end;gap:5px;height:96px}
 .wline div{flex:1;border-radius:5px 5px 3px 3px;min-height:4px;background:linear-gradient(180deg,#f3ff8d,#c9e02a);box-shadow:0 0 10px rgba(220,242,68,.4)}
@@ -364,7 +377,8 @@ dialog::backdrop{background:rgba(40,25,70,.35);backdrop-filter:blur(6px);-webkit
  .card{padding:18px 16px;border-radius:24px}
  .stats3{grid-template-columns:1fr 1fr 1fr}.stats3 .pill{font-size:11.5px;padding:4px 6px}
  .fuel{grid-template-columns:1fr auto}.donut{width:150px;height:150px}
- .legend3{grid-template-columns:1fr}
+ .legend3{grid-template-columns:1fr}.legend3.l4{grid-template-columns:1fr 1fr}
+ .mgrid{grid-template-columns:1fr 1fr}
  .ph .r{margin-left:0}
  .demo{bottom:calc(76px + env(safe-area-inset-bottom));right:50%;transform:translateX(50%);white-space:nowrap}
  .score{font-size:68px}
@@ -463,6 +477,7 @@ html[data-theme=dark]{color-scheme:dark;
   <linearGradient id="g-ring" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".55" stop-color="#f0ff9c"/><stop offset="1" stop-color="#d4ee2c"/></linearGradient>
   <linearGradient id="g-kcal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c8b4ff"/><stop offset="1" stop-color="#6a4fc7"/></linearGradient>
   <linearGradient id="g-prot" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2ff8f"/><stop offset="1" stop-color="#9fbe12"/></linearGradient>
+  <linearGradient id="g-fib" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a8f0d8"/><stop offset="1" stop-color="#2fa585"/></linearGradient>
   <linearGradient id="g-eau" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd2a8"/><stop offset="1" stop-color="#ec7a45"/></linearGradient>
   <linearGradient id="g-water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d4f1ff"/><stop offset="1" stop-color="#5aa6e8"/></linearGradient>
   <linearGradient id="g-spark" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8b6fd6"/><stop offset="1" stop-color="#c5dc22"/></linearGradient>
@@ -556,8 +571,10 @@ html[data-theme=dark]{color-scheme:dark;
             <div style="display:flex;gap:6px"><button class="btn line sm round" style="width:36px;height:36px;min-height:0" id="a-wminus" aria-label="Retirer 25 cl">−</button><button class="btn sm" style="min-height:36px" id="a-wplus">+25 cl</button></div>
           </div>
         </div>
-        <div class="legend3" id="a-leg"></div>
-        <div class="ask"><input type="number" inputmode="numeric" id="a-kcal" placeholder="kcal du jour" aria-label="Kilocalories du jour"><input type="number" inputmode="numeric" id="a-prot" placeholder="protéines (g)" aria-label="Protéines du jour" style="border-left:1px solid var(--line);padding-left:12px"><button class="btn round" id="a-nutok" aria-label="Enregistrer">›</button></div>
+        <div class="legend3 l4" id="a-leg"></div>
+        <div class="ask"><input type="number" inputmode="numeric" id="a-kcal" placeholder="kcal" aria-label="Kilocalories du jour"><input type="number" inputmode="numeric" id="a-prot" placeholder="prot. (g)" aria-label="Protéines du jour, en grammes" style="border-left:1px solid var(--line);padding-left:12px"><input type="number" inputmode="numeric" id="a-fib" placeholder="fibres (g)" aria-label="Fibres du jour, en grammes" style="border-left:1px solid var(--line);padding-left:12px"><button class="btn round" id="a-nutok" aria-label="Enregistrer">›</button></div>
+        <button class="minbtn" id="a-minbtn" aria-controls="a-min"></button>
+        <div class="mgrid" id="a-min" hidden></div>
       </div>
     </div>
     <div class="card c4">
@@ -688,7 +705,7 @@ html[data-theme=dark]{color-scheme:dark;
       <p class="mute" id="c-txt" style="margin:10px 0 18px;max-width:52ch"></p>
       <div class="tiles">
         <div class="inner tile"><div class="k">Sommeil</div><div class="v"><span id="c-sleepv">--</span><small id="c-sleeplab"></small></div><input type="range" id="c-sleep" min="3" max="11" step="0.25" aria-label="Heures de sommeil"></div>
-        <div class="inner tile"><div class="k">Qualité du sommeil</div><div class="scale" id="c-qual"></div></div>
+        <div class="inner tile"><div class="k">Qualité du sommeil</div><div class="scale" id="c-qual"></div><div class="small mute" style="margin-top:8px">Retouche le chiffre choisi pour une demie : 4 puis 3,5.</div></div>
         <div class="inner tile"><div class="k">Énergie</div><div class="scale" id="c-energ"></div></div>
         <div class="inner tile"><div class="k">Courbatures / raideur</div><div class="scale" id="c-raid"></div></div>
       </div>
@@ -825,7 +842,7 @@ html[data-theme=dark]{color-scheme:dark;
       <div class="hd">Sauvegarde</div>
       <p class="small mute" style="margin:0 0 12px">Une copie dans un fichier, à garder où tu veux. Importer remplace ce qui est dans l'app.</p>
       <div class="chips"><button class="btn line sm" id="r-export">Exporter (fichier)</button><label class="btn line sm" style="cursor:pointer">Importer<input type="file" id="r-import" accept="application/json" hidden></label><button class="btn line sm" id="r-demo">Voir la démo</button></div>
-      <p class="small mute" style="margin:12px 0 0">Version du 19 décembre 2026 · synchro</p>
+      <p class="small mute" style="margin:12px 0 0">Version du 21 décembre 2026 · fibres, minéraux, demi-points</p>
     </div>
   </div>
 </section>
@@ -957,8 +974,12 @@ const lastWeight=()=>{const ks=Object.keys(S.days).filter(k=>day(k).poids).sort(
 const creaOn=k=>S.profil.crea&&k>=S.profil.crea;
 function targets(k){const p=S.profil,w=lastWeight();if(!w||!p.taille||!p.age)return null;
  const bmr=10*w+6.25*p.taille-5*p.age+5,g=gymDay(k),adj={masse:250,maintien:0,seche:-400}[p.obj||'masse'];
- return {kcal:Math.round((bmr*(g?1.5:1.35)+adj)/10)*10,prot:Math.round(1.8*w),water:Math.round((35*w+(g?500:0)+(creaOn(k)?250:0))/250)*250,g,w}}
+ const kcal=Math.round((bmr*(g?1.5:1.35)+adj)/10)*10;
+ return {kcal,prot:Math.round(1.8*w),fib:Math.round(kcal*14/1000),water:Math.round((35*w+(g?500:0)+(creaOn(k)?250:0))/250)*250,g,w}}
 const waterGoal=k=>targets(k)?.water||2500;
+// Repères pour un homme de 19 à 30 ans (EFSA et apports conseillés). Sodium : plafond, pas objectif.
+const MIN=[['ca','Calcium',1000],['mg','Magnésium',350],['fe','Fer',11],['zn','Zinc',11],['k','Potassium',3500],['na','Sodium',2000,1]];
+const fibGoal=k=>targets(k)?.fib||30;
 const items=id=>S.items[id]||COURS.find(c=>c.id===id).it.map(([k,t],i)=>({id:id+'-'+i,k,t,l:0}));
 const setItems=(id,its)=>{S.items[id]=its;save();render()};
 const prog=id=>{const its=items(id);return its.length?its.reduce((a,x)=>a+x.l,0)/(its.length*3):0};
@@ -1002,7 +1023,7 @@ const orb=(c,inner,cls='')=>`<span class="orb ${cls}" style="--c:${c}">${inner}<
 function spark(vals){const W=300,H=84,mx=Math.max(60,...vals),pts=vals.map((v,i)=>[i*(W/(vals.length-1)),H-8-(v/mx)*(H-20)]);
  let d=`M${pts[0][0]} ${pts[0][1]}`;for(let i=1;i<pts.length;i++){const [x0,y0]=pts[i-1],[x1,y1]=pts[i],xm=(x0+x1)/2;d+=` C${xm} ${y0},${xm} ${y1},${x1} ${y1}`}
  return `<path d="${d} L${W} ${H} L0 ${H}Z" fill="url(#g-sparkfill)"/><path d="${d}" fill="none" stroke="url(#g-spark)" stroke-width="3" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`}
-function donutSVG(vals){const r=70,C=2*Math.PI*r,gap=28,third=C/3,Lg=third-gap;let s='';
+function donutSVG(vals){const r=70,C=2*Math.PI*r,gap=24,third=C/vals.length,Lg=third-gap;let s='';
  vals.forEach((v,i)=>{const off=-(i*third+gap/2),f=Lg*clamp(v.p),base=`cx="88" cy="88" r="${r}" fill="none" stroke-linecap="round" transform="rotate(-90 88 88)" stroke-dashoffset="${off}"`;
   s+=`<circle ${base} stroke="rgba(80,55,120,.08)" stroke-width="16" stroke-dasharray="${Lg} ${C-Lg}"/>`;
   if(f>1)s+=`<circle ${base} stroke="url(#${v.g})" stroke-width="18" stroke-dasharray="${f} ${C-f}" filter="url(#f-glow)" opacity=".55"/><circle ${base} stroke="url(#${v.g})" stroke-width="16" stroke-dasharray="${f} ${C-f}"/>`});
@@ -1049,17 +1070,22 @@ function renderToday(){
  $('a-ringlab').textContent=sc==null?'À FAIRE':sc>=75?'PRÊT':sc>=55?'NORMAL':'ALLÉGÉ';$('a-ringval').textContent=sc??'';
  const ys=score(ymd(addD(today,-1)));$('a-trend').textContent=sc!=null&&ys!=null?`${sc-ys>=0?'↗ +':'↘ '}${sc-ys} vs hier`:'check-in';
  $('a-scoretxt').innerHTML=sc==null?'<a href="#corps" style="color:var(--lime)">Fais ton check-in</a> (30 secondes).':esc(sc>=75?'Prêt à charger : grosse journée possible.':vl+'.');
- $('a-stats3').innerHTML=`<span class="pill glass">Sommeil <b>${d.sommeil!=null?fmtH(d.sommeil):'—'}</b></span><span class="pill glass">Énergie <b>${d.energie?d.energie+'/5':'—'}</b></span><span class="pill glass">Zones <b>${z.length?z.length:'RAS'}</b></span>`;
+ $('a-stats3').innerHTML=`<span class="pill glass">Sommeil <b>${d.sommeil!=null?fmtH(d.sommeil):'—'}</b></span><span class="pill glass">Énergie <b>${d.energie?L(d.energie)+'/5':'—'}</b></span><span class="pill glass">Zones <b>${z.length?z.length:'RAS'}</b></span>`;
  // carburant
- const pk=t&&d.kcal?d.kcal/t.kcal:0,pp=t&&d.prot?d.prot/t.prot:0,pw=w/wg;
- $('a-donut').innerHTML=donutSVG([{p:pk,g:'g-kcal'},{p:pp,g:'g-prot'},{p:pw,g:'g-eau'}]);
- $('a-fpct').textContent=Math.round((clamp(pk)+clamp(pp)+clamp(pw))/3*100)+' %';$('a-fsub').textContent='carburant';
+ const pk=t&&d.kcal?d.kcal/t.kcal:0,pp=t&&d.prot?d.prot/t.prot:0,fg=fibGoal(TK),pf=d.fib?d.fib/fg:0,pw=w/wg;
+ $('a-donut').innerHTML=donutSVG([{p:pk,g:'g-kcal'},{p:pp,g:'g-prot'},{p:pf,g:'g-fib'},{p:pw,g:'g-eau'}]);
+ $('a-fpct').textContent=Math.round((clamp(pk)+clamp(pp)+clamp(pf)+clamp(pw))/4*100)+' %';$('a-fsub').textContent='carburant';
  $('a-water').setAttribute('transform',`translate(0 ${132-118*clamp(pw)})`);
  $('a-wtxt').textContent=L(w/1000)+' L';$('a-wof').textContent='sur '+L(wg/1000)+' L';
  $('a-dtype').textContent=gymDay(TK)?'jour de salle':'jour off';
  $('a-crea').textContent=d.crea?'✓ Créatine':'Créatine ?';$('a-crea').className='pill '+(d.crea?'lime':'');
- $('a-leg').innerHTML=[['Kcal',t?`${d.kcal?N(d.kcal):0} / ${N(t.kcal)}`:'profil ?',pk,'#8b6fd6'],['Protéines',t?`${d.prot||0} / ${t.prot} g`:'profil ?',pp,'#9fbe12'],['Eau',`${L(w/1000)} / ${L(wg/1000)} L`,pw,'#ec8a5c']].map(([k,v,p,c])=>`<div><div class="k">${k}<b>${v}</b></div><div class="meter" style="margin-bottom:0"><div style="width:${clamp(p)*100}%;--c:${c}"></div></div></div>`).join('');
- const ae=document.activeElement?.id;if(ae!=='a-kcal')$('a-kcal').value=d.kcal||'';if(ae!=='a-prot')$('a-prot').value=d.prot||'';
+ $('a-leg').innerHTML=[['Kcal',t?`${d.kcal?N(d.kcal):0} / ${N(t.kcal)}`:'profil ?',pk,'#8b6fd6'],['Protéines',t?`${d.prot||0} / ${t.prot} g`:'profil ?',pp,'#9fbe12'],['Fibres',`${d.fib||0} / ${fg} g`,pf,'#2fa585'],['Eau',`${L(w/1000)} / ${L(wg/1000)} L`,pw,'#ec8a5c']].map(([k,v,p,c])=>`<div><div class="k">${k}<b>${v}</b></div><div class="meter" style="margin-bottom:0"><div style="width:${clamp(p)*100}%;--c:${c}"></div></div></div>`).join('');
+ const ae=document.activeElement?.id;if(ae!=='a-kcal')$('a-kcal').value=d.kcal||'';if(ae!=='a-prot')$('a-prot').value=d.prot||'';if(ae!=='a-fib')$('a-fib').value=d.fib||'';
+ const mn=d.min||{},nm=MIN.filter(([id])=>mn[id]!=null).length;$('a-minbtn').innerHTML=`Minéraux <span class="mute">${nm?nm+'/6 notés':'optionnel'}</span> <span aria-hidden="true">${$('a-min').hidden?'›':'⌄'}</span>`;
+ $('a-minbtn').setAttribute('aria-expanded',!$('a-min').hidden);
+ // Mise à jour sur place : la case où tu écris n'est jamais remplacée.
+ if(!$('a-min').querySelector('.mtile'))$('a-min').innerHTML=MIN.map(([id,n,g,max])=>`<div class="mtile"><div class="mhd"><label for="mn-${id}">${n}</label><span class="small mute">${max?'max ':''}${N(g)} mg</span></div><input type="number" inputmode="decimal" step="any" min="0" id="mn-${id}" placeholder="—" aria-label="${n} du jour, en mg"><div class="meter" style="margin:7px 0 0"><div></div></div><div class="small mwarn" hidden>au-dessus du repère</div></div>`).join('')+'<p class="small mute" style="grid-column:1/-1;margin:2px 0 0">En mg, si ton appli de repas les donne. Les cases vides ne comptent pas.</p>';
+ MIN.forEach(([id,,g,max])=>{const v=mn[id],i=$('mn-'+id),t=i.closest('.mtile'),bar=t.querySelector('.meter>div'),over=!!max&&v>g;if(document.activeElement!==i)i.value=v??'';bar.style.width=(v!=null?clamp(v/g):0)*100+'%';bar.style.setProperty('--c',over?'#e0604f':max?'#8b84a0':'#2fa585');t.querySelector('.mwarn').hidden=!over});
  // top 3
  const pr=d.prio||[{},{},{}];
  if(!ae?.startsWith('pr-'))$('a-prio').innerHTML=[0,1,2].map(i=>`<div class="prio"><span class="n">${i+1}</span><input type="text" id="pr-${i}" value="${esc(pr[i]?.t||'')}" placeholder="${['La chose la plus importante','Ensuite','Si tu as le temps'][i]}" data-pi="${i}"><input type="checkbox" data-pc="${i}" ${pr[i]?.ok?'checked':''} aria-label="Fait"></div>`).join('');
@@ -1157,7 +1183,8 @@ function renderGym(){
  $('s-upn').textContent=up.length;$('s-up').innerHTML=up.length?up.map(([a,n,k])=>`<div class="row" style="padding:8px 2px"><span class="tg">${a}</span><span style="flex:1">${esc(n)}</span><b>${esc(k)} kg</b></div>`).join(''):'<span class="mute">Aucun pour l\'instant : il faut le haut de la fourchette sur les 3 séries.</span>';
 }
 
-function scaleBtns(id,f){const v=day(TK)[f];$(id).innerHTML=[1,2,3,4,5].map(n=>`<button data-n="${n}" class="${v===n?'on':''}" aria-label="${n} sur 5">${n}</button>`).join('')}
+// Retoucher le chiffre choisi le coupe en deux (4 puis 3,5), comme les étoiles.
+function scaleBtns(id,f){const v=day(TK)[f];$(id).innerHTML=[1,2,3,4,5].map(n=>`<button data-n="${n}" class="${v===n?'on':v===n-.5?'on half':''}" aria-pressed="${v===n||v===n-.5}" aria-label="${n} sur 5${n>1?`, deux fois pour ${L(n-.5)}`:''}">${v===n-.5?L(v):n}</button>`).join('')}
 function renderBody(){
  const d=day(TK),sc=score(TK),[vl,cls]=verdict(sc),ae=document.activeElement?.id;
  $('c-score').textContent=sc??'--';$('c-badge').textContent=vl;$('c-badge').className='pill '+(cls||'');
@@ -1173,7 +1200,7 @@ function renderBody(){
  else{$('c-wline').innerHTML='';$('c-wdelta').textContent='—';$('c-wtxt').textContent='Note ton poids pour calculer calories, protéines et eau.'}
  if(ae!=='c-weight')$('c-weight').value=d.poids||'';
  const t=targets(TK);
- $('c-targets').innerHTML=t?`<div class="tiles" style="gap:8px">${[['Kcal',N(t.kcal)],['Protéines',t.prot+' g'],['Eau',L(t.water/1000)+' L'],['Journée',t.g?'salle':'repos']].map(([k,v])=>`<div class="inner" style="padding:10px 14px"><div class="small mute">${k}</div><div style="font-weight:600;font-size:18px">${v}</div></div>`).join('')}</div>`:'<span class="mute">Note ton poids, puis ta taille et ton âge dans le profil.</span>';
+ $('c-targets').innerHTML=t?`<div class="tiles" style="gap:8px">${[['Kcal',N(t.kcal)],['Protéines',t.prot+' g'],['Fibres',t.fib+' g'],['Eau',L(t.water/1000)+' L']].map(([k,v])=>`<div class="inner" style="padding:10px 14px"><div class="small mute">${k}</div><div style="font-weight:600;font-size:18px">${v}</div></div>`).join('')}</div><div class="small mute" style="margin-top:10px;line-height:1.6">${t.g?'Jour de salle':'Jour de repos'} · minéraux : ${MIN.map(([,n,g,max])=>`${n.toLowerCase()} ${max?'max ':''}${N(g)} mg`).join(', ')}</div>`:'<span class="mute">Note ton poids, puis ta taille et ton âge dans le profil.</span>';
  const p=S.profil;if(!ae?.startsWith('pf-')){$('pf-taille').value=p.taille||'';$('pf-age').value=p.age||'';$('pf-obj').value=p.obj||'masse';$('pf-crea').value=p.crea||'2026-12-19'}
  const s7=lastN(7),sl=s7.map(k=>day(k).sommeil),sv=sl.filter(x=>x!=null),avg=sv.length?sv.reduce((a,b)=>a+b)/sv.length:null;
  $('c-sleepavg').textContent=avg?'moy. '+fmtH(avg):'pas de données';
@@ -1285,8 +1312,10 @@ on('a-prio','change',e=>{const pr=[...(day(TK).prio||[{},{},{}])].map(x=>({...x}
 on('a-wplus','click',()=>setDay(TK,{eau:Math.min(24,(day(TK).eau||0)+1)}));
 on('a-wminus','click',()=>setDay(TK,{eau:Math.max(0,(day(TK).eau||0)-1)}));
 on('a-crea','click',()=>setDay(TK,{crea:!day(TK).crea}));
-const saveNut=()=>{setDay(TK,{kcal:+$('a-kcal').value||0,prot:+$('a-prot').value||0});flash('Carburant noté')};
-on('a-nutok','click',saveNut);['a-kcal','a-prot'].forEach(id=>on(id,'keydown',e=>{if(e.key==='Enter')saveNut()}));
+const saveNut=()=>{setDay(TK,{kcal:+$('a-kcal').value||0,prot:+$('a-prot').value||0,fib:+$('a-fib').value||0});flash('Carburant noté')};
+on('a-nutok','click',saveNut);on('a-minbtn','click',()=>{$('a-min').hidden=!$('a-min').hidden;renderToday();if(!$('a-min').hidden)$('mn-ca').focus()});
+on('a-min','change',e=>{const id=e.target.id?.slice(3);if(!id)return;const m={...(day(TK).min||{})},v=e.target.value.trim();if(v==='')delete m[id];else m[id]=Math.max(0,+v);setDay(TK,{min:m})});
+['a-kcal','a-prot','a-fib'].forEach(id=>on(id,'keydown',e=>{if(e.key==='Enter')saveNut()}));
 on('a-hab','change',e=>{const id=e.target.dataset.hab;if(id)toggleHab(id,TK)});
 // tâches
 on('t-areas','click',e=>{const b=e.target.closest('[data-area]');if(b){tArea=b.dataset.area;renderTasks()}});
@@ -1327,7 +1356,7 @@ on('s-pain0','click',()=>setDay(gSel,{douleur:0}));on('s-pain1','click',()=>setD
 on('s-paindesc','change',e=>setDay(gSel,{douleurDesc:e.target.value}));on('s-notes','change',e=>setDay(gSel,{notes:e.target.value}));
 // corps
 on('c-sleep','input',e=>{$('c-sleepv').textContent=fmtH(+e.target.value)});on('c-sleep','change',e=>setDay(TK,{sommeil:+e.target.value}));
-[['c-qual','qualite'],['c-energ','energie'],['c-raid','raideur']].forEach(([id,f])=>on(id,'click',e=>{const b=e.target.closest('button');if(b)setDay(TK,{[f]:+b.dataset.n})}));
+[['c-qual','qualite'],['c-energ','energie'],['c-raid','raideur']].forEach(([id,f])=>on(id,'click',e=>{const b=e.target.closest('button');if(b){const n=+b.dataset.n,v=day(TK)[f];setDay(TK,{[f]:v===n&&n>1?n-.5:n})}}));
 on('c-zones','click',e=>{const b=e.target.closest('button');if(!b)return;const z=b.dataset.z;let c=[...(day(TK).zones||[])];c=!z?[]:c.includes(z)?c.filter(x=>x!==z):[...c,z];setDay(TK,{zones:c})});
 on('c-wsave','click',()=>{const v=parseFloat($('c-weight').value.replace(',','.'));if(v>30&&v<250){setDay(TK,{poids:v});flash('Poids noté')}});
 on('c-profbtn','click',()=>{$('c-prof').hidden=!$('c-prof').hidden});
@@ -1498,7 +1527,7 @@ function makeDemo(){
   if(Math.random()>.6)dd.cl.push({m:'d3',n:pick([1,2]),ty:'serie'});
   if(i===9)dd.cl.push({m:'d4',n:1,ty:'film'});
   if(i>0&&PLAN[w]&&Math.random()>.2){const L3=PLAN[w];dd.seance=L3;dd.fait=true;dd.douleur=0;dd.exos={};SEANCES[L3].ex.forEach(([nn,rg,c],x)=>{const t=top(rg);dd.exos[L3+x]={ok:true,kg:c,reps:Math.random()>.6?`${t} ${t} ${t}`:`${t} ${t-1} ${t-2}`}})}
-  if(i===0){Object.assign(dd,{sommeil:7.5,qualite:4,energie:4,raideur:2,kcal:1850,prot:96,eau:6,prio:[{t:'Macro : refaire TP3 sans corrigé',ok:true},{t:'Maths : TP7 contraintes d\'égalité',ok:false},{t:'Séance C',ok:false}],journal:{mood:4},cl:[{m:'d0',n:22,ty:'livre'},{m:'d2',n:1,ty:'anime'}]})}
+  if(i===0){Object.assign(dd,{sommeil:7.5,qualite:4,energie:4,raideur:2,kcal:1850,prot:96,fib:21,min:{ca:780,mg:290,fe:12,k:2600,na:2300},eau:6,prio:[{t:'Macro : refaire TP3 sans corrigé',ok:true},{t:'Maths : TP7 contraintes d\'égalité',ok:false},{t:'Séance C',ok:false}],journal:{mood:4},cl:[{m:'d0',n:22,ty:'livre'},{m:'d2',n:1,ty:'anime'}]})}
   D.days[k]=dd}
  D.habits.forEach(h=>h.since=ymd(addD(today,h.id==='crea'?-10:-20)));
  const base=id=>COURS.find(c=>c.id===id).it.map(([k,t],i)=>({id:id+'-'+i,k,t,l:0}));
