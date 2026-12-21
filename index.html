@@ -199,6 +199,12 @@ h1 .serif{display:block;font-weight:400;letter-spacing:-.01em;color:#45386a}
 .legend3 .k{font-size:12px;color:var(--mute);display:flex;justify-content:space-between;gap:6px}
 .legend3 .k b{color:var(--ink);font-weight:600}
 .legend3.l4{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px}
+.nutgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px;align-items:end}
+.nf{display:flex;flex-direction:column;gap:4px;min-width:0}
+.nf span{font-size:11.5px;font-weight:600;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nf input{width:100%;min-width:0;padding:8px 10px;min-height:42px;font-size:16px}
+.nutgrid .btn{min-height:42px}
+.minbtn{width:100%}.minbtn .r{margin-left:auto;font-weight:500;font-size:12.5px;color:var(--mute)}
 .ask input[type=number]{min-width:0}
 .minbtn{display:flex;gap:6px;align-items:center;margin-top:12px;border:0;background:none;padding:6px 2px;min-height:36px;font-weight:600;font-size:13.5px;color:var(--ink)}
 .minbtn .mute{font-weight:400}
@@ -572,9 +578,17 @@ html[data-theme=dark]{color-scheme:dark;
           </div>
         </div>
         <div class="legend3 l4" id="a-leg"></div>
-        <div class="ask"><input type="number" inputmode="numeric" id="a-kcal" placeholder="kcal" aria-label="Kilocalories du jour"><input type="number" inputmode="numeric" id="a-prot" placeholder="prot. (g)" aria-label="Protéines du jour, en grammes" style="border-left:1px solid var(--line);padding-left:12px"><input type="number" inputmode="numeric" id="a-fib" placeholder="fibres (g)" aria-label="Fibres du jour, en grammes" style="border-left:1px solid var(--line);padding-left:12px"><button class="btn round" id="a-nutok" aria-label="Enregistrer">›</button></div>
+        <div class="nutgrid">
+          <label class="nf"><span>Kcal</span><input type="number" inputmode="numeric" min="0" id="a-kcal" placeholder="0"></label>
+          <label class="nf"><span>Protéines (g)</span><input type="number" inputmode="decimal" min="0" step="any" id="a-prot" placeholder="0"></label>
+          <label class="nf"><span>Glucides (g)</span><input type="number" inputmode="decimal" min="0" step="any" id="a-gluc" placeholder="0"></label>
+          <label class="nf"><span>Lipides (g)</span><input type="number" inputmode="decimal" min="0" step="any" id="a-lip" placeholder="0"></label>
+          <label class="nf"><span>Fibres (g)</span><input type="number" inputmode="decimal" min="0" step="any" id="a-fib" placeholder="0"></label>
+          <button class="btn" id="a-nutok">Noter</button>
+        </div>
+        <p class="small mute" style="margin:8px 0 0">Totaux de la journée : additionne chaque repas.</p>
         <button class="minbtn" id="a-minbtn" aria-controls="a-min"></button>
-        <div class="mgrid" id="a-min" hidden></div>
+        <div class="mgrid" id="a-min"></div>
       </div>
     </div>
     <div class="card c4">
@@ -842,7 +856,7 @@ html[data-theme=dark]{color-scheme:dark;
       <div class="hd">Sauvegarde</div>
       <p class="small mute" style="margin:0 0 12px">Une copie dans un fichier, à garder où tu veux. Importer remplace ce qui est dans l'app.</p>
       <div class="chips"><button class="btn line sm" id="r-export">Exporter (fichier)</button><label class="btn line sm" style="cursor:pointer">Importer<input type="file" id="r-import" accept="application/json" hidden></label><button class="btn line sm" id="r-demo">Voir la démo</button></div>
-      <p class="small mute" style="margin:12px 0 0">Version du 21 décembre 2026 · fibres, minéraux, demi-points</p>
+      <p class="small mute" style="margin:12px 0 0">Version du 21 décembre 2026 · glucides et lipides</p>
     </div>
   </div>
 </section>
@@ -975,7 +989,8 @@ const creaOn=k=>S.profil.crea&&k>=S.profil.crea;
 function targets(k){const p=S.profil,w=lastWeight();if(!w||!p.taille||!p.age)return null;
  const bmr=10*w+6.25*p.taille-5*p.age+5,g=gymDay(k),adj={masse:250,maintien:0,seche:-400}[p.obj||'masse'];
  const kcal=Math.round((bmr*(g?1.5:1.35)+adj)/10)*10;
- return {kcal,prot:Math.round(1.8*w),fib:Math.round(kcal*14/1000),water:Math.round((35*w+(g?500:0)+(creaOn(k)?250:0))/250)*250,g,w}}
+ const prot=Math.round(1.8*w),lip=Math.round(kcal*.25/9),gluc=Math.max(0,Math.round((kcal-prot*4-lip*9)/4));
+ return {kcal,prot,gluc,lip,fib:Math.round(kcal*14/1000),water:Math.round((35*w+(g?500:0)+(creaOn(k)?250:0))/250)*250,g,w}}
 const waterGoal=k=>targets(k)?.water||2500;
 // Repères pour un homme de 19 à 30 ans (EFSA et apports conseillés). Sodium : plafond, pas objectif.
 const MIN=[['ca','Calcium',1000],['mg','Magnésium',350],['fe','Fer',11],['zn','Zinc',11],['k','Potassium',3500],['na','Sodium',2000,1]];
@@ -1072,16 +1087,16 @@ function renderToday(){
  $('a-scoretxt').innerHTML=sc==null?'<a href="#corps" style="color:var(--lime)">Fais ton check-in</a> (30 secondes).':esc(sc>=75?'Prêt à charger : grosse journée possible.':vl+'.');
  $('a-stats3').innerHTML=`<span class="pill glass">Sommeil <b>${d.sommeil!=null?fmtH(d.sommeil):'—'}</b></span><span class="pill glass">Énergie <b>${d.energie?L(d.energie)+'/5':'—'}</b></span><span class="pill glass">Zones <b>${z.length?z.length:'RAS'}</b></span>`;
  // carburant
- const pk=t&&d.kcal?d.kcal/t.kcal:0,pp=t&&d.prot?d.prot/t.prot:0,fg=fibGoal(TK),pf=d.fib?d.fib/fg:0,pw=w/wg;
+ const pk=t&&d.kcal?d.kcal/t.kcal:0,pp=t&&d.prot?d.prot/t.prot:0,fg=fibGoal(TK),pf=d.fib?d.fib/fg:0,pg=t&&d.gluc?d.gluc/t.gluc:0,pl=t&&d.lip?d.lip/t.lip:0,pw=w/wg;
  $('a-donut').innerHTML=donutSVG([{p:pk,g:'g-kcal'},{p:pp,g:'g-prot'},{p:pf,g:'g-fib'},{p:pw,g:'g-eau'}]);
  $('a-fpct').textContent=Math.round((clamp(pk)+clamp(pp)+clamp(pf)+clamp(pw))/4*100)+' %';$('a-fsub').textContent='carburant';
  $('a-water').setAttribute('transform',`translate(0 ${132-118*clamp(pw)})`);
  $('a-wtxt').textContent=L(w/1000)+' L';$('a-wof').textContent='sur '+L(wg/1000)+' L';
  $('a-dtype').textContent=gymDay(TK)?'jour de salle':'jour off';
  $('a-crea').textContent=d.crea?'✓ Créatine':'Créatine ?';$('a-crea').className='pill '+(d.crea?'lime':'');
- $('a-leg').innerHTML=[['Kcal',t?`${d.kcal?N(d.kcal):0} / ${N(t.kcal)}`:'profil ?',pk,'#8b6fd6'],['Protéines',t?`${d.prot||0} / ${t.prot} g`:'profil ?',pp,'#9fbe12'],['Fibres',`${d.fib||0} / ${fg} g`,pf,'#2fa585'],['Eau',`${L(w/1000)} / ${L(wg/1000)} L`,pw,'#ec8a5c']].map(([k,v,p,c])=>`<div><div class="k">${k}<b>${v}</b></div><div class="meter" style="margin-bottom:0"><div style="width:${clamp(p)*100}%;--c:${c}"></div></div></div>`).join('');
- const ae=document.activeElement?.id;if(ae!=='a-kcal')$('a-kcal').value=d.kcal||'';if(ae!=='a-prot')$('a-prot').value=d.prot||'';if(ae!=='a-fib')$('a-fib').value=d.fib||'';
- const mn=d.min||{},nm=MIN.filter(([id])=>mn[id]!=null).length;$('a-minbtn').innerHTML=`Minéraux <span class="mute">${nm?nm+'/6 notés':'optionnel'}</span> <span aria-hidden="true">${$('a-min').hidden?'›':'⌄'}</span>`;
+ $('a-leg').innerHTML=[['Kcal',t?`${d.kcal?N(d.kcal):0} / ${N(t.kcal)}`:'profil ?',pk,'#8b6fd6'],['Protéines',t?`${d.prot||0} / ${t.prot} g`:'profil ?',pp,'#9fbe12'],['Glucides',t?`${d.gluc||0} / ${t.gluc} g`:'profil ?',pg,'#e3a92f'],['Lipides',t?`${d.lip||0} / ${t.lip} g`:'profil ?',pl,'#d9668c'],['Fibres',`${d.fib||0} / ${fg} g`,pf,'#2fa585'],['Eau',`${L(w/1000)} / ${L(wg/1000)} L`,pw,'#ec8a5c']].map(([k,v,p,c])=>`<div><div class="k">${k}<b>${v}</b></div><div class="meter" style="margin-bottom:0"><div style="width:${clamp(p)*100}%;--c:${c}"></div></div></div>`).join('');
+ const ae=document.activeElement?.id;if(ae!=='a-kcal')$('a-kcal').value=d.kcal||'';if(ae!=='a-prot')$('a-prot').value=d.prot||'';if(ae!=='a-fib')$('a-fib').value=d.fib||'';if(ae!=='a-gluc')$('a-gluc').value=d.gluc||'';if(ae!=='a-lip')$('a-lip').value=d.lip||'';
+ const mn=d.min||{},nm=MIN.filter(([id])=>mn[id]!=null).length;$('a-minbtn').innerHTML=`Minéraux <span class="mute">${nm?nm+'/6 notés':'en mg'}</span> <span aria-hidden="true" class="r">${$('a-min').hidden?'Afficher ›':'Replier ⌄'}</span>`;
  $('a-minbtn').setAttribute('aria-expanded',!$('a-min').hidden);
  // Mise à jour sur place : la case où tu écris n'est jamais remplacée.
  if(!$('a-min').querySelector('.mtile'))$('a-min').innerHTML=MIN.map(([id,n,g,max])=>`<div class="mtile"><div class="mhd"><label for="mn-${id}">${n}</label><span class="small mute">${max?'max ':''}${N(g)} mg</span></div><input type="number" inputmode="decimal" step="any" min="0" id="mn-${id}" placeholder="—" aria-label="${n} du jour, en mg"><div class="meter" style="margin:7px 0 0"><div></div></div><div class="small mwarn" hidden>au-dessus du repère</div></div>`).join('')+'<p class="small mute" style="grid-column:1/-1;margin:2px 0 0">En mg, si ton appli de repas les donne. Les cases vides ne comptent pas.</p>';
@@ -1200,7 +1215,7 @@ function renderBody(){
  else{$('c-wline').innerHTML='';$('c-wdelta').textContent='—';$('c-wtxt').textContent='Note ton poids pour calculer calories, protéines et eau.'}
  if(ae!=='c-weight')$('c-weight').value=d.poids||'';
  const t=targets(TK);
- $('c-targets').innerHTML=t?`<div class="tiles" style="gap:8px">${[['Kcal',N(t.kcal)],['Protéines',t.prot+' g'],['Fibres',t.fib+' g'],['Eau',L(t.water/1000)+' L']].map(([k,v])=>`<div class="inner" style="padding:10px 14px"><div class="small mute">${k}</div><div style="font-weight:600;font-size:18px">${v}</div></div>`).join('')}</div><div class="small mute" style="margin-top:10px;line-height:1.6">${t.g?'Jour de salle':'Jour de repos'} · minéraux : ${MIN.map(([,n,g,max])=>`${n.toLowerCase()} ${max?'max ':''}${N(g)} mg`).join(', ')}</div>`:'<span class="mute">Note ton poids, puis ta taille et ton âge dans le profil.</span>';
+ $('c-targets').innerHTML=t?`<div class="tiles" style="gap:8px">${[['Kcal',N(t.kcal)],['Protéines',t.prot+' g'],['Glucides',t.gluc+' g'],['Lipides',t.lip+' g'],['Fibres',t.fib+' g'],['Eau',L(t.water/1000)+' L']].map(([k,v])=>`<div class="inner" style="padding:10px 14px"><div class="small mute">${k}</div><div style="font-weight:600;font-size:18px">${v}</div></div>`).join('')}</div><div class="small mute" style="margin-top:10px;line-height:1.6">${t.g?'Jour de salle':'Jour de repos'} · minéraux : ${MIN.map(([,n,g,max])=>`${n.toLowerCase()} ${max?'max ':''}${N(g)} mg`).join(', ')}</div>`:'<span class="mute">Note ton poids, puis ta taille et ton âge dans le profil.</span>';
  const p=S.profil;if(!ae?.startsWith('pf-')){$('pf-taille').value=p.taille||'';$('pf-age').value=p.age||'';$('pf-obj').value=p.obj||'masse';$('pf-crea').value=p.crea||'2026-12-19'}
  const s7=lastN(7),sl=s7.map(k=>day(k).sommeil),sv=sl.filter(x=>x!=null),avg=sv.length?sv.reduce((a,b)=>a+b)/sv.length:null;
  $('c-sleepavg').textContent=avg?'moy. '+fmtH(avg):'pas de données';
@@ -1312,10 +1327,12 @@ on('a-prio','change',e=>{const pr=[...(day(TK).prio||[{},{},{}])].map(x=>({...x}
 on('a-wplus','click',()=>setDay(TK,{eau:Math.min(24,(day(TK).eau||0)+1)}));
 on('a-wminus','click',()=>setDay(TK,{eau:Math.max(0,(day(TK).eau||0)-1)}));
 on('a-crea','click',()=>setDay(TK,{crea:!day(TK).crea}));
-const saveNut=()=>{setDay(TK,{kcal:+$('a-kcal').value||0,prot:+$('a-prot').value||0,fib:+$('a-fib').value||0});flash('Carburant noté')};
-on('a-nutok','click',saveNut);on('a-minbtn','click',()=>{$('a-min').hidden=!$('a-min').hidden;renderToday();if(!$('a-min').hidden)$('mn-ca').focus()});
+const saveNut=()=>{const v=id=>Math.max(0,+$(id).value||0);setDay(TK,{kcal:v('a-kcal'),prot:v('a-prot'),gluc:v('a-gluc'),lip:v('a-lip'),fib:v('a-fib')});flash('Carburant noté')};
+on('a-nutok','click',saveNut);// Minéraux ouverts par défaut ; l'app retient si tu les replies.
+if(localStorage.getItem('corpsos.minferme')==='1')$('a-min').hidden=true;
+on('a-minbtn','click',()=>{$('a-min').hidden=!$('a-min').hidden;try{localStorage.setItem('corpsos.minferme',$('a-min').hidden?'1':'0')}catch(e){}renderToday()});
 on('a-min','change',e=>{const id=e.target.id?.slice(3);if(!id)return;const m={...(day(TK).min||{})},v=e.target.value.trim();if(v==='')delete m[id];else m[id]=Math.max(0,+v);setDay(TK,{min:m})});
-['a-kcal','a-prot','a-fib'].forEach(id=>on(id,'keydown',e=>{if(e.key==='Enter')saveNut()}));
+['a-kcal','a-prot','a-gluc','a-lip','a-fib'].forEach(id=>on(id,'keydown',e=>{if(e.key==='Enter')saveNut()}));
 on('a-hab','change',e=>{const id=e.target.dataset.hab;if(id)toggleHab(id,TK)});
 // tâches
 on('t-areas','click',e=>{const b=e.target.closest('[data-area]');if(b){tArea=b.dataset.area;renderTasks()}});
@@ -1527,7 +1544,7 @@ function makeDemo(){
   if(Math.random()>.6)dd.cl.push({m:'d3',n:pick([1,2]),ty:'serie'});
   if(i===9)dd.cl.push({m:'d4',n:1,ty:'film'});
   if(i>0&&PLAN[w]&&Math.random()>.2){const L3=PLAN[w];dd.seance=L3;dd.fait=true;dd.douleur=0;dd.exos={};SEANCES[L3].ex.forEach(([nn,rg,c],x)=>{const t=top(rg);dd.exos[L3+x]={ok:true,kg:c,reps:Math.random()>.6?`${t} ${t} ${t}`:`${t} ${t-1} ${t-2}`}})}
-  if(i===0){Object.assign(dd,{sommeil:7.5,qualite:4,energie:4,raideur:2,kcal:1850,prot:96,fib:21,min:{ca:780,mg:290,fe:12,k:2600,na:2300},eau:6,prio:[{t:'Macro : refaire TP3 sans corrigé',ok:true},{t:'Maths : TP7 contraintes d\'égalité',ok:false},{t:'Séance C',ok:false}],journal:{mood:4},cl:[{m:'d0',n:22,ty:'livre'},{m:'d2',n:1,ty:'anime'}]})}
+  if(i===0){Object.assign(dd,{sommeil:7.5,qualite:4,energie:4,raideur:2,kcal:1850,prot:96,gluc:210,lip:58,fib:21,min:{ca:780,mg:290,fe:12,k:2600,na:2300},eau:6,prio:[{t:'Macro : refaire TP3 sans corrigé',ok:true},{t:'Maths : TP7 contraintes d\'égalité',ok:false},{t:'Séance C',ok:false}],journal:{mood:4},cl:[{m:'d0',n:22,ty:'livre'},{m:'d2',n:1,ty:'anime'}]})}
   D.days[k]=dd}
  D.habits.forEach(h=>h.since=ymd(addD(today,h.id==='crea'?-10:-20)));
  const base=id=>COURS.find(c=>c.id===id).it.map(([k,t],i)=>({id:id+'-'+i,k,t,l:0}));
